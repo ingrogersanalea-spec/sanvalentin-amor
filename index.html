@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Para ti ❤️</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffe6e6;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            margin: 0;
+            text-align: center;
+            touch-action: manipulation; /* Mejora la respuesta táctil */
+        }
+
+        .marco-foto {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 5px solid #ff4d4d;
+            box-shadow: 0 0 15px rgba(255, 77, 77, 0.5);
+            margin-bottom: 20px;
+            animation: latido 2s infinite;
+            background-color: white; /* Por si la imagen tarda en cargar */
+        }
+
+        .marco-foto img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            color: #ff4d4d;
+            font-size: 2rem;
+            margin: 10px 20px;
+            z-index: 10;
+            line-height: 1.2;
+        }
+
+        .botones-container {
+            margin-top: 20px;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100px; /* Espacio reservado para movimiento */
+        }
+
+        button {
+            font-size: 1.2rem;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            -webkit-tap-highlight-color: transparent; /* Quita el brillo azul al tocar en celular */
+        }
+
+        #btnSi {
+            background-color: #ff4d4d;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+        
+        #btnSi:hover { transform: scale(1.1); }
+
+        #btnNo {
+            background-color: white;
+            color: #ff4d4d;
+            border: 2px solid #ff4d4d;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: top 0.2s, left 0.2s; /* Movimiento suave */
+        }
+
+        /* Mensaje final */
+        #mensajeFinal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            z-index: 100;
+        }
+        
+        #mensajeFinal p {
+            color: #ff4d4d;
+            font-size: 1.8rem;
+            font-weight: bold;
+            animation: aparecer 2s ease;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        @keyframes latido {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body onclick="iniciarMusica()" ontouchstart="iniciarMusica()"> 
+
+    <audio id="musica" loop>
+        <source src="cancion.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="pantallaInicial">
+        <div class="marco-foto">
+            <img src="foto.jpg" alt="Nosotros">
+        </div>
+
+        <h1>¿Quieres ser mi San Valentín? ❤️</h1>
+        
+        <div class="botones-container">
+            <button id="btnSi" onclick="aceptar()">¡SÍ!</button>
+            <button id="btnNo">NO</button>
+        </div>
+    </div>
+
+    <div id="mensajeFinal">
+        <p>¡Sabía que dirías que SÍ! <br> Te amo mucho ❤️😍</p>
+    </div>
+
+    <script>
+        let musicaSonando = false;
+        const btnNo = document.getElementById('btnNo');
+        const btnSi = document.getElementById('btnSi');
+
+        // Función para mover el botón "No"
+        function moverBoton(e) {
+            // Evitamos que el botón reciba el clic normal si es un toque
+            if(e) e.preventDefault(); 
+            
+            iniciarMusica(); // Intento extra de activar música
+
+            const anchoVentana = window.innerWidth;
+            const altoVentana = window.innerHeight;
+            
+            // Tamaños del botón (aproximados para cálculo)
+            const anchoBoton = btnNo.offsetWidth;
+            const altoBoton = btnNo.offsetHeight;
+
+            // Calculamos posición segura (sin salirse de la pantalla)
+            // Dejamos un margen de 20px en los bordes
+            const nuevaX = Math.random() * (anchoVentana - anchoBoton - 40) + 20;
+            const nuevaY = Math.random() * (altoVentana - altoBoton - 40) + 20;
+
+            btnNo.style.position = "fixed";
+            btnNo.style.left = nuevaX + "px";
+            btnNo.style.top = nuevaY + "px";
+        }
+
+        // Eventos para PC (Mouse)
+        btnNo.addEventListener('mouseover', moverBoton);
+        
+        // Eventos para Celular (Touch)
+        // Usamos 'touchstart' para que se mueva apenas el dedo toque la pantalla
+        btnNo.addEventListener('touchstart', moverBoton);
+        btnNo.addEventListener('click', moverBoton); // Respaldo
+
+        function iniciarMusica() {
+            if (!musicaSonando) {
+                const audio = document.getElementById("musica");
+                audio.play().then(() => {
+                    musicaSonando = true;
+                }).catch(error => {
+                    console.log("Esperando interacción del usuario...");
+                });
+            }
+        }
+
+        function aceptar() {
+            iniciarMusica();
+            document.getElementById('pantallaInicial').style.display = 'none';
+            document.getElementById('mensajeFinal').style.display = 'block';
+            lanzarConfeti();
+        }
+
+        function lanzarConfeti() {
+            const colores = ['#ff0000', '#ff4d4d', '#ff9999'];
+            
+            // Creamos corazones más rápido
+            const intervalo = setInterval(() => {
+                const corazon = document.createElement('div');
+                corazon.innerHTML = '❤️';
+                corazon.style.position = 'fixed';
+                corazon.style.left = Math.random() * 100 + 'vw';
+                corazon.style.top = '-50px';
+                corazon.style.fontSize = Math.random() * 30 + 20 + 'px';
+                corazon.style.animation = 'caer ' + (Math.random() * 3 + 2) + 's linear';
+                corazon.style.zIndex = '-1';
+                document.body.appendChild(corazon);
+                
+                // Los eliminamos después de que caigan para no saturar el celular
+                setTimeout(() => { corazon.remove() }, 5000);
+            }, 100);
+
+            // Estilos de animación inyectados
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes caer {
+                    to { transform: translateY(110vh) rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    </script>
+</body>
+</html>
